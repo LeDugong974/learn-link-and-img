@@ -1,0 +1,13 @@
+"""
+killall -9 code 2>/dev/null; rm -f ~/.local/share/applications/code_code.desktop ~/.local/share/applications/code.desktop && update-desktop-database ~/.local/share/applications/ 2>/dev/null; sed -i '/SVGA_VGPU10/d;/MESA_GL_VERSION_OVERRIDE/d;/MESA_GLSL_VERSION_OVERRIDE/d;/MESA_GLES_VERSION_OVERRIDE/d;/LIBGL_ALWAYS_SOFTWARE/d' ~/.profile; unset SVGA_VGPU10 MESA_GL_VERSION_OVERRIDE MESA_GLSL_VERSION_OVERRIDE MESA_GLES_VERSION_OVERRIDE LIBGL_ALWAYS_SOFTWARE; sudo gpasswd -d $USER video 2>/dev/null; sudo gpasswd -d $USER render 2>/dev/null; sudo snap disconnect code:hardware-observe 2>/dev/null; echo '{}' > ~/.vscode/argv.json
+
+sudo apt update && sudo apt install -y open-vm-tools-desktop mesa-utils libgl1-mesa-dri libegl-mesa0 && sudo usermod -aG video,render $USER && sudo snap connect code:opengl 2>/dev/null; sudo snap connect code:hardware-observe 2>/dev/null; grep -q "SVGA_VGPU10" ~/.profile || cat << 'EOF' >> ~/.profile
+export SVGA_VGPU10=1
+export MESA_GL_VERSION_OVERRIDE=4.5
+export MESA_GLSL_VERSION_OVERRIDE=450
+export MESA_GLES_VERSION_OVERRIDE=3.2
+export LIBGL_ALWAYS_SOFTWARE=0
+EOF
+export SVGA_VGPU10=1 MESA_GL_VERSION_OVERRIDE=4.5 MESA_GLSL_VERSION_OVERRIDE=450 MESA_GLES_VERSION_OVERRIDE=3.2 LIBGL_ALWAYS_SOFTWARE=0; killall -9 code 2>/dev/null; mkdir -p ~/.local/share/applications && sed 's|^Exec=\(.*code[^ ]*\)|Exec=env SVGA_VGPU10=1 MESA_GL_VERSION_OVERRIDE=4.5 MESA_GLSL_VERSION_OVERRIDE=450 MESA_GLES_VERSION_OVERRIDE=3.2 LIBGL_ALWAYS_SOFTWARE=0 \1 --ignore-gpu-blocklist --disable-gpu-driver-bug-workarounds --use-gl=angle --use-angle=gl --ozone-platform=x11 --enable-webgl --enable-webgl2-compute-context --enable-gpu-rasterization --enable-zero-copy --enable-features=CanvasOopRasterization,UseOzonePlatform --no-sandbox|' /var/lib/snapd/desktop/applications/code_code.desktop > ~/.local/share/applications/code_code.desktop && update-desktop-database ~/.local/share/applications/ && glxinfo | grep -E "OpenGL renderer|OpenGL version|OpenGL ES"
+
+"""
